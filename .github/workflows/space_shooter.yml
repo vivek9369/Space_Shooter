@@ -1,4 +1,4 @@
-name: Update Space Shooter GIF
+name: Update Space Shooter & Futuristic Bubble Assets
 
 on:
   schedule:
@@ -15,8 +15,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Create assets directory
+      - name: Ensure assets directory exists
         run: mkdir -p assets
+
+      - name: Generate futuristic 3D bubble Space Shooter & cyber-snake SVGs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 .github/scripts/generate_futuristic_assets.py \
+            --username "${{ github.repository_owner }}" \
+            --out-dir assets
 
       - name: Generate Space Shooter GIF
         uses: czl9707/gh-space-shooter@v1
@@ -24,3 +32,16 @@ jobs:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           output-path: assets/space-shooter.gif
           strategy: random
+          no-commit: 'true'
+
+      - name: Commit and push updated assets
+        run: |
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
+          git add assets/space-shooter-bubbles.svg assets/snake-dark.svg assets/snake-light.svg assets/space-shooter.gif
+          if git diff --staged --quiet; then
+            echo "No asset changes to commit."
+          else
+            git commit -m "Update futuristic bubble Space Shooter & snake assets"
+            git push
+          fi
